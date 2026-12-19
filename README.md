@@ -1,2 +1,4 @@
-# PDL-ML-Vision
-CWH vision transforms (built on PDL::Transform) and model loading for PDL::ML
+# PDL::ML::Vision
+
+Pure-Perl/PDL vision transforms and pretrained model loader (a Perl/PDL
+analog to `torchvision`), built on `PDL` and `PDL::ML`.
