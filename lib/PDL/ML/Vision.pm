@@ -69,7 +69,7 @@ PDL::ML::Vision - Vision transforms, pluggable CV backends (OpenCV/PDL), and mod
 
 =head1 DESCRIPTION
 
-Provides TorchVision-style tensor transforms in L<PDL::ML::Vision::Transforms>,
+Provides TorchVision-style ndarray transforms in L<PDL::ML::Vision::Transforms>,
 model loading via L<PDL::ML>, and a pluggable backend registry designed so
 optional native computer-vision backends such as C<PDL::ML::Vision::OpenCV>
 (image/video I/O, color-space conversion, bicubic/affine warps, classical CV)
