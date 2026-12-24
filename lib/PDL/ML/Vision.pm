@@ -7,7 +7,7 @@ use Carp qw(croak);
 use PDL::ML;
 use PDL::ML::Vision::Transforms;
 
-our $VERSION = '0.001';
+our $VERSION = '0.002';
 
 my %BACKENDS = (
     pdl    => 'PDL::ML::Vision::Transforms',

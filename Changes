@@ -1,6 +1,6 @@
 Revision history for PDL-ML-Vision
 
-{{$NEXT}}
+0.002  2026-12-24
     - feat(Transforms): add fusable PDL::Transform ChannelAffine with try_fuse()
     - chore: apply PDLPorters review hygiene (tests, pdldoc_add, ndarray wording, CI)
 

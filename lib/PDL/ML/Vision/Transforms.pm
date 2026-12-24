@@ -9,7 +9,7 @@ use Scalar::Util qw(blessed);
 use PDL::LiteF;
 use PDL::Transform;
 
-our $VERSION = '0.001';
+our $VERSION = '0.002';
 
 our @EXPORT_OK = qw(
     compose
