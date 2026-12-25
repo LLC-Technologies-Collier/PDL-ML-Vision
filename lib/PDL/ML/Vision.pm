@@ -163,12 +163,16 @@ slot cleanly into the C<PDL::ML::Vision::*> namespace.
 
 =head1 SYNOPSIS
 
+  use strict;
+  use warnings;
+  use PDL;
   use PDL::ML::Vision;
   use PDL::ML::Vision::Transforms qw(compose resize normalize);
 
+  my $img_cwh = sequence(byte, 3, 256, 256);
   my $pipe = compose(
-      resize(224, 224),
-      normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+      sub { resize($_[0], 224, 224) },
+      sub { normalize($_[0], mean => [0.485, 0.456, 0.406], std => [0.229, 0.224, 0.225]) },
   );
   my $out = $pipe->($img_cwh);
 

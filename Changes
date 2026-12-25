@@ -1,6 +1,7 @@
 Revision history for PDL-ML-Vision
 
 {{$NEXT}}
+    - Fix SYNOPSIS in PDL::ML::Vision to wrap eager resize()/normalize() calls in closures with strict/warnings/PDL boilerplate.
     - Add imread/imwrite (pure-Perl PNM fast path, PDL::OpenCV::Imgcodecs, and PDL::IO::Pic) with t/02-io.t coverage.
     - Wire the opencv backend registry entry to PDL::Transform::OpenCV.
 
