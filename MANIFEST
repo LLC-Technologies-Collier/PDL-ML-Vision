@@ -10,3 +10,4 @@ README.md
 t/00-load.t
 t/01-transforms.t
 t/02-transform-fusion.t
+t/02-io.t

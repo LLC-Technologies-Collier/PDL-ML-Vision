@@ -11,7 +11,7 @@ our $VERSION = '0.002';
 
 my %BACKENDS = (
     pdl    => 'PDL::ML::Vision::Transforms',
-    opencv => 'PDL::ML::Vision::OpenCV',
+    opencv => 'PDL::Transform::OpenCV',
 );
 
 sub _try_require {
@@ -57,6 +57,92 @@ sub load_model {
 
 sub transforms {
     return 'PDL::ML::Vision::Transforms';
+}
+
+sub imread {
+    my ($class, $path) = @_;
+    if (!defined $path && defined $class && -f $class) {
+        $path = $class;
+    }
+    croak 'imread requires an existing file path'
+        unless defined $path && length $path && -f $path;
+
+    # 1. Pure-Perl PNM (P6 RGB / P5 grayscale) fast path
+    if ($path =~ /\.(?:ppm|pgm|pnm)\z/i) {
+        return _read_pnm($path);
+    }
+
+    # 2. OpenCV Imgcodecs if installed
+    if (_try_require('PDL::OpenCV::Imgcodecs')) {
+        return PDL::OpenCV::Imgcodecs::imread($path, PDL::OpenCV::Imgcodecs::IMREAD_COLOR());
+    }
+
+    # 3. Core PDL::IO::Pic (rpic)
+    if (_try_require('PDL::IO::Pic')) {
+        my $img = PDL::IO::Pic::rpic($path);
+        return $img;
+    }
+
+    croak "Cannot decode '$path': install PDL::OpenCV or netpbm (for PDL::IO::Pic), or use PPM/PGM";
+}
+
+sub imwrite {
+    my ($class, $path, $img) = @_;
+    if (ref($path) && eval { $path->isa('PDL') }) {
+        $img  = $path;
+        $path = $class;
+    }
+    croak 'imwrite requires a file path and PDL ndarray'
+        unless defined $path && length $path && ref($img) && eval { $img->isa('PDL') };
+
+    if ($path =~ /\.(?:ppm|pgm|pnm)\z/i) {
+        return _write_pnm($path, $img);
+    }
+    if (_try_require('PDL::OpenCV::Imgcodecs')) {
+        return PDL::OpenCV::Imgcodecs::imwrite($path, $img);
+    }
+    if (_try_require('PDL::IO::Pic')) {
+        PDL::IO::Pic::wpic($img, $path);
+        return 1;
+    }
+    croak "Cannot encode '$path': install PDL::OpenCV or netpbm (for PDL::IO::Pic), or use PPM/PGM";
+}
+
+sub _read_pnm {
+    my ($path) = @_;
+    open my $fh, '<:raw', $path or croak "Cannot open '$path': $!";
+    local $/;
+    my $raw = <$fh>;
+    close $fh;
+
+    my ($magic, $w, $h, $maxval, $rest) =
+        $raw =~ /\A(P[56])\s+(?:#[^\n]*\n\s*)*(\d+)\s+(?:#[^\n]*\n\s*)*(\d+)\s+(?:#[^\n]*\n\s*)*(\d+)\s(.*)\z/s;
+    croak "Invalid PNM header in '$path'" unless defined $magic && $maxval == 255;
+
+    my $c = ($magic eq 'P6') ? 3 : 1;
+    my $expected = $c * $w * $h;
+    croak "Truncated PNM payload in '$path'" unless length($rest) >= $expected;
+    my $p = PDL->zeroes(PDL::byte(), $c, $w, $h);
+    ${ $p->get_dataref } = substr($rest, 0, $expected);
+    $p->upd_data;
+    return ($c == 1) ? $p->slice('(0),:,:')->sever : $p;
+}
+
+sub _write_pnm {
+    my ($path, $img) = @_;
+    my $b = $img->byte->sever;
+    my ($magic, $w, $h);
+    if ($b->ndims == 3 && $b->dim(0) == 3) {
+        ($magic, $w, $h) = ('P6', $b->dim(1), $b->dim(2));
+    } elsif ($b->ndims == 2) {
+        ($magic, $w, $h) = ('P5', $b->dim(0), $b->dim(1));
+    } else {
+        croak 'PNM imwrite requires a 2D (W, H) or 3D (3, W, H) ndarray';
+    }
+    open my $fh, '>:raw', $path or croak "Cannot write '$path': $!";
+    print {$fh} "$magic\n$w $h\n255\n", ${ $b->get_dataref };
+    close $fh;
+    return 1;
 }
 
 1;
