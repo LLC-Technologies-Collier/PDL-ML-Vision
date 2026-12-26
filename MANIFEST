@@ -7,7 +7,7 @@ maint/verify-readme/Dockerfile.ubuntu
 Makefile.PL
 MANIFEST
 README.md
-t/00-load.t
 t/01-transforms.t
 t/02-io.t
 t/02-transform-fusion.t
+t/pdldoc.t
